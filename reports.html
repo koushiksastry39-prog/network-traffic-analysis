@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="notice">
+  <b>Two different things can be exported.</b>
+  <b>Packet summaries</b> (CSV, PDF) are short text records of each packet: addresses, ports, protocol, size, info.
+  The <b>original capture</b> (PCAP) holds the complete raw packets and opens in Wireshark.
+  Current data: <b>{{ count }}</b> packet summaries ({{ 'sample data' if status.mode == 'sample' else ('live capture' if status.mode == 'live' else 'none yet') }}).
+</div>
+
+<div class="grid two-col">
+  <section class="card">
+    <h2>Protocol statistics</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Protocol</th><th class="num">Packets</th><th class="num">Share %</th><th class="num">Bytes</th></tr></thead>
+        <tbody>{% for r in stats %}<tr><td>{{ r.protocol }}</td><td class="num">{{ r.packets }}</td><td class="num">{{ r.percent }}</td><td class="num">{{ r.bytes }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>CSV - packet summaries</h2>
+      <p class="muted small">One row per packet (summary only, no payload). Optional filters:</p>
+      <form method="get" action="/export/csv" class="toolbar">
+        <div class="field"><label for="c-proto">Protocol</label>
+          <select id="c-proto" name="protocol">{% for p in ['ALL','TCP','UDP','ICMP','DNS','ARP','TLS','HTTP'] %}<option>{{ p }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="c-src">Source IP</label><input type="text" id="c-src" name="src_ip"></div>
+        <div class="field"><label for="c-dst">Destination IP</label><input type="text" id="c-dst" name="dst_ip"></div>
+        <button class="btn primary" type="submit">Download CSV</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>PDF - experiment report</h2>
+      <p class="muted small">Protocol statistics plus a pass/partial/no-data result for each of the five experiments, built from the packets currently in memory.</p>
+      <form method="get" action="/export/pdf" class="toolbar">
+        <div class="field"><label for="r-name">Student name</label><input type="text" id="r-name" name="name" maxlength="80"></div>
+        <div class="field"><label for="r-usn">USN</label><input type="text" id="r-usn" name="usn" maxlength="30"></div>
+        <div class="field"><label for="r-title">Report title (optional)</label><input type="text" id="r-title" name="title" maxlength="100"></div>
+        <button class="btn primary" type="submit">Generate PDF</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>PCAP - original capture</h2>
+      {% if status.has_pcap %}
+        <p class="muted small">Contains the complete raw packets of the last live capture (up to {{ status.max_packets }}). It can include sensitive data such as unencrypted passwords - store and share it carefully.</p>
+        <a class="btn primary" href="/export/pcap">Download PCAP</a>
+      {% else %}
+        <p class="muted small">Not available: PCAP export needs a live capture. Sample data contains summaries only.</p>
+        <button class="btn" disabled>Download PCAP</button>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

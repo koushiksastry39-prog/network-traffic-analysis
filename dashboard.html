@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="notice" id="dash-hint">
+  No packets yet. Go to <a href="/capture">Packet Capture</a> and start a live capture, or choose
+  <b>Sample data</b> to demonstrate the dashboard without Administrator rights.
+</div>
+
+<div class="grid cards" id="cards"></div>
+<p class="muted small" style="margin:-6px 0 16px">
+  Each packet is counted once under its highest-level protocol (a DNS query counts as DNS, not again as UDP;
+  TLS records count as TLS, not TCP). <span id="trunc-note"></span>
+</p>
+
+<div class="grid two-col">
+  <section class="card">
+    <h2>Protocol distribution</h2>
+    <div class="chart-box"><canvas id="pie" aria-label="Protocol distribution pie chart" role="img"></canvas></div>
+  </section>
+  <section class="card">
+    <h2>Packets captured over time</h2>
+    <div class="chart-box"><canvas id="line" aria-label="Packets over time line chart" role="img"></canvas></div>
+    <p class="muted small" id="bucket-note"></p>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Recent packet activity</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th class="num">Length</th><th>Info</th></tr></thead>
+      <tbody id="recent"><tr><td colspan="7" class="muted">Waiting for packets...</td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Packet Capture{% endblock %}
+{% block content %}
+<div class="notice warn">
+  <b>Permissions:</b> live capture needs <b>Npcap</b> and usually an <b>Administrator</b> Command Prompt / PowerShell
+  (Linux/macOS: <code>sudo</code>). Only capture on networks you own or are authorised to monitor.
+  <b>Sample data</b> mode needs no privileges.
+</div>
+<div class="notice error" id="error-box" hidden></div>
+
+<section class="card" style="margin-bottom:16px">
+  <div class="toolbar">
+    <div class="field"><label for="mode">Mode</label>
+      <select id="mode"><option value="live">Live capture (Scapy)</option><option value="sample">Sample data (no admin needed)</option></select></div>
+    <div class="field" id="iface-field"><label for="iface">Network interface</label>
+      <select id="iface"><option value="">Default interface</option></select></div>
+    <label class="check" id="auth-field"><input type="checkbox" id="authorized">
+      <span>I am authorised to capture traffic<br>on this network</span></label>
+    <button class="btn primary" id="btn-start">Start capture</button>
+    <button class="btn danger" id="btn-stop" disabled>Stop capture</button>
+    <button class="btn" id="btn-clear">Clear</button>
+    <button class="btn" id="btn-sample-all" title="Load all sample packets at once">Load sample instantly</button>
+  </div>
+  <div class="toolbar" style="margin-bottom:0">
+    <div class="field"><label for="f-proto">Protocol filter</label>
+      <select id="f-proto">{% for p in protocols %}<option value="{{ p }}" {% if p == preset %}selected{% endif %}>{{ p if p != 'ALL' else 'All protocols' }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-src">Source IP</label><input type="text" id="f-src" placeholder="e.g. 192.168.1.10"></div>
+    <div class="field"><label for="f-dst">Destination IP</label><input type="text" id="f-dst" placeholder="e.g. 8.8.8.8"></div>
+    <button class="btn" id="btn-apply">Apply filter</button>
+    <button class="btn" id="btn-reset">Reset</button>
+    <label class="check"><input type="checkbox" id="autoscroll" checked><span>Auto-scroll</span></label>
+    <span class="muted small" id="count-note"></span>
+  </div>
+</section>
+
+<div class="split">
+  <section class="card">
+    <h2>Captured packets</h2>
+    <div class="table-wrap" id="table-wrap" style="max-height:560px">
+      <table>
+        <thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th class="num">Length</th><th>Info</th></tr></thead>
+        <tbody id="packets"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card" id="detail-card">
+    <h2>Packet details</h2>
+    <div id="detail"><p class="muted">Click a packet to see its details. Only fields present in the packet are shown; payload data is never displayed.</p></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/capture.js') }}"></script>{% endblock %}

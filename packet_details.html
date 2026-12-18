@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Packet Details{% endblock %}
+{% block content %}
+{% if packet %}
+  <p><a href="/capture">&larr; Back to capture</a> &nbsp;|&nbsp; <a href="/packet">All recent packets</a></p>
+  <section class="card">
+    <h2>Packet #{{ packet.id }} &nbsp; <span class="badge {{ packet.protocol if packet.protocol in ['TCP','UDP','ICMP','DNS','ARP','TLS','HTTP'] else 'Other' }}">{{ packet.protocol }}</span></h2>
+    <p class="muted">{{ packet.info }}</p>
+    {% for section in sections %}
+      <div class="detail-section">
+        <h3>{{ section.title }}</h3>
+        <dl class="kv">
+          {% for field in section.fields %}<dt>{{ field.label }}</dt><dd>{{ field.value }}</dd>{% endfor %}
+        </dl>
+      </div>
+    {% endfor %}
+    <p class="muted small">Only fields that exist in this packet are listed. Payload bytes are not stored or displayed;
+      for TLS/HTTP only handshake metadata is kept. Compare with the same packet in Wireshark to verify.</p>
+  </section>
+{% else %}
+  {% if missing %}<div class="notice error">Packet #{{ missing }} was not found. It may have been cleared or dropped from memory.</div>{% endif %}
+  <section class="card">
+    <h2>Recent packets</h2>
+    {% if recent %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Info</th></tr></thead>
+        <tbody>
+        {% for p in recent %}
+          <tr><td><a href="/packet/{{ p.id }}">{{ p.id }}</a></td><td class="mono">{{ p.time }}</td>
+              <td class="mono">{{ p.src_ip or '' }}{% if p.src_port is defined %}:{{ p.src_port }}{% endif %}</td>
+              <td class="mono">{{ p.dst_ip or '' }}{% if p.dst_port is defined %}:{{ p.dst_port }}{% endif %}</td>
+              <td>{{ p.protocol }}</td><td>{{ p.info }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="muted">No packets captured yet. Start a capture (or sample data) on the <a href="/capture">Packet Capture</a> page, then click a packet.</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

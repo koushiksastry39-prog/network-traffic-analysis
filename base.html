@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} - Network Traffic Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">NTA</span><span>Traffic Analyzer</span></div>
+    <nav>
+      {% set items = [
+        ('dashboard', 'dashboard', 'Dashboard', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'),
+        ('capture', 'capture', 'Packet Capture', 'M2 12h4l3-8 4 16 3-8h6'),
+        ('packet', 'packet', 'Packet Details', 'M4 4h16v16H4zM4 9h16M9 9v11'),
+        ('protocols', 'protocols', 'Protocol Analysis', 'M12 3v18M5 7h14M5 17h14M3 12h18'),
+        ('experiments', 'experiments', 'Experiments', 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3'),
+        ('reports', 'reports', 'Reports', 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7') ] %}
+      {% for key, endpoint, label, path in items %}
+        {% set href = {'dashboard': '/', 'capture': '/capture', 'packet': '/packet', 'protocols': '/protocols', 'experiments': '/experiments', 'reports': '/reports'}[key] %}
+        <a href="{{ href }}" class="nav-link {% if active == key %}active{% endif %}">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ path }}"/></svg>
+          <span>{{ label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+    <p class="sidebar-note">Only capture on networks you own or are authorised to monitor.</p>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" aria-label="Toggle navigation">&#9776;</button>
+      <h1>{{ self.title() }}</h1>
+      <div class="status-pill idle" id="capture-status" role="status">
+        <span class="dot"></span><span id="capture-status-text">Idle</span>
+      </div>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>window.Chart || document.write('<script src="{{ url_for("static", filename="js/vendor/chart.umd.min.js") }}"><\/script>')</script>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

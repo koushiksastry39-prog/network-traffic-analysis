@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Network Troubleshooting Experiments{% endblock %}
+{% block content %}
+<div class="notice">
+  Five practical experiments. For each: run the commands while a capture is running, then press
+  <b>Check my capture</b> to see whether the expected packets were found. Commands are for Windows.
+  <br>Jump to:
+  {% for e in experiments %}<a href="#exp-{{ e.id }}">{{ e.number }}. {{ e.title.split(' ')[0] }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}
+</div>
+
+{% for e in experiments %}
+<section class="card exp" id="exp-{{ e.id }}" data-exp="{{ e.id }}">
+  <h2>Experiment {{ e.number }}: {{ e.title }}</h2>
+  <div class="exp-grid">
+    <div>
+      <h3>Objective</h3><p>{{ e.objective }}</p>
+      <h3>Commands to execute</h3>
+      {% for c in e.commands %}<div class="cmd"><span class="shell">{{ c.shell }} - {{ c.why }}</span>{{ c.cmd }}</div>{% endfor %}
+      <h3>Steps to generate traffic</h3>
+      <ol class="steps">{% for s in e.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+      <h3>Relevant packet filter</h3>
+      <p>Wireshark display filter: <code>{{ e.wireshark_filter }}</code><br>
+         In this app: <a href="/capture?filter={{ e.app_filter }}">protocol filter {{ e.app_filter }}</a></p>
+    </div>
+    <div>
+      <h3>Expected observations</h3>
+      <ul>{% for o in e.expected %}<li>{{ o }}</li>{% endfor %}</ul>
+      <h3>Explanation of captured packets</h3>
+      <ul>{% for x in e.explanation %}<li><b>{{ x.packet }}</b> - {{ x.meaning }}</li>{% endfor %}</ul>
+      <h3>Screenshot</h3>
+      {% if shots[e.id] %}
+        <div class="shot"><img src="{{ url_for('static', filename='images/' + shots[e.id]) }}" alt="Wireshark screenshot for experiment {{ e.number }}"></div>
+      {% else %}
+        <div class="shot">[ Screenshot placeholder ]<br>Save your Wireshark screenshot as<br><code>static/images/experiment{{ e.number }}_{{ e.id }}.png</code></div>
+      {% endif %}
+      <h3 style="margin-top:12px">Check my capture</h3>
+      <button class="btn check-btn" data-id="{{ e.id }}">Check my capture</button>
+      <div class="check-result" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <h3 style="margin-top:12px">Conclusion</h3>
+  <p>{{ e.conclusion }}</p>
+</section>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/experiments.js') }}"></script>{% endblock %}

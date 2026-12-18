@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Protocol Analysis{% endblock %}
+{% block content %}
+<div class="tabs" role="tablist">
+  {% for name in names %}<button class="tab {% if loop.first %}active{% endif %}" data-tab="{{ name }}" role="tab">{{ name | upper }}</button>{% endfor %}
+</div>
+
+{% for name in names %}
+{% set p = info[name] %}
+<div class="panel" data-panel="{{ name }}" {% if not loop.first %}hidden{% endif %}>
+  <section class="card" style="margin-bottom:16px">
+    <h2>{{ p.title }}</h2>
+    <p class="muted small">{{ p.layer }} &nbsp;|&nbsp; Wireshark filter: <code>{{ p.filter }}</code></p>
+    <p>{{ p.intro }}</p>
+    <h3>How it works</h3>
+    <ol class="steps">{% for step in p.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+    <p class="muted small"><b>Note:</b> {{ p.note }}</p>
+  </section>
+  <section class="card">
+    <div class="toolbar" style="margin-bottom:6px">
+      <h2 style="margin:0;flex:1">Analysis of captured {{ name | upper }} traffic</h2>
+      <a class="btn" href="/capture?filter={{ name | upper }}">Open in capture page</a>
+    </div>
+    <div class="grid cards" data-summary="{{ name }}"></div>
+    <div data-tables="{{ name }}"><p class="muted">Loading...</p></div>
+  </section>
+</div>
+{% endfor %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/protocols.js') }}"></script>{% endblock %}
